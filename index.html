@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>The Apology Machine — Speculative Slop</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+:root{
+  --bg-page:#f3f5fb;
+  --panel:#ffffff;
+  --panel-soft:#fafbff;
+  --line:#dde1ee;
+  --fg:#111827;
+  --muted:#6b7280;
+  --accent:#111827;
+  --paper:#fdfcf7;
+  --ink:#1f2933;
+  --stamp:#d84848;
+}
+
+/* ---------- base ---------- */
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--fg);
+  background:radial-gradient(1200px 800px at 10% -10%, #ffffff 0, #f2f5ff 45%, #e8ecfb 100%);
+  font:15px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", Segoe UI, Roboto, sans-serif;
+}
+.wrap{
+  max-width:1160px;
+  margin:40px auto 48px;
+  padding:0 20px;
+}
+h1{
+  font-size:32px;
+  letter-spacing:.02em;
+  margin:0 0 6px;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:4px 10px;
+  margin-left:10px;
+  border-radius:999px;
+  border:1px solid #d4d7e5;
+  background:#eef0fb;
+  color:#4b5563;
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+}
+.grid{
+  display:grid;
+  grid-template-columns:420px minmax(0,1fr);
+  gap:24px;
+  margin-top:26px;
+  align-items:stretch;
+}
+@media (max-width:980px){
+  .grid{grid-template-columns:1fr}
+}
+
+.panel{
+  background:var(--panel);
+  border-radius:24px;
+  padding:22px 22px 20px;
+  box-shadow:
+    0 20px 60px rgba(15,23,42,0.18),
+    0 0 0 1px rgba(148,163,184,0.25);
+  border:1px solid rgba(148,163,184,0.2);
+}
+.panel h2{
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:#6b7280;
+  margin:0 0 16px;
+}
+
+/* form */
+label{
+  display:block;
+  margin:10px 0 6px;
+  color:#6b7280;
+  font-size:13px;
+  font-weight:500;
+}
+input[type=text], select{
+  width:100%;
+  background:#f5f6fb;
+  color:var(--fg);
+  border-radius:999px;
+  border:1px solid #d4d7e5;
+  padding:10px 14px;
+  outline:none;
+  font-size:14px;
+}
+input[type=text]::placeholder{
+  color:#9ca3af;
+}
+input[type=text]:focus, select:focus{
+  border-color:#111827;
+  box-shadow:0 0 0 1px #111827;
+  background:#fff;
+}
+.row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+details{
+  margin-top:8px;
+  background:#f7f7ff;
+  border-radius:16px;
+  padding:8px 10px 10px;
+  border:1px solid #e0e2f2;
+}
+details summary{
+  list-style:none;
+  cursor:pointer;
+  font-size:13px;
+  color:#4b5563;
+}
+details[open] summary{
+  margin-bottom:4px;
+}
+details summary::-webkit-details-marker{display:none}
+details input[type=text]{
+  border-radius:10px;
+  background:#fff;
+}
+
+/* buttons */
+.btn-row{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:16px;
+}
+button{
+  padding:10px 18px;
+  border-radius:999px;
+  border:1px solid #d4d7e5;
+  background:#f5f6fb;
+  color:#111827;
+  cursor:pointer;
+  font-size:14px;
+  font-weight:500;
+  transition:all .12s ease;
+}
+button:hover{
+  background:#e8ebff;
+}
+button:active{
+  transform:translateY(1px);
+}
+button.primary{
+  background:#111827;
+  color:#f9fafb;
+  border-color:#020617;
+}
+button.primary:hover{
+  background:#020617;
+}
+small#status{
+  display:block;
+  margin-top:8px;
+  color:#6b7280;
+  font-size:12px;
+}
+
+/* ---------- letter side ---------- */
+.letter-wrap{
+  position:relative;
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:
+    0 20px 60px rgba(15,23,42,0.22),
+    0 0 0 1px rgba(148,163,184,0.35);
+  background:var(--paper);
+  color:var(--ink);
+  display:flex;
+  flex-direction:column;
+  min-height:340px;
+}
+
+/* 背景图层，根据 tone 更换 */
+.tone-bg{
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  opacity:0.35;
+  mix-blend-mode:multiply;
+  pointer-events:none;
+}
+.letter-inner{
+  position:relative;
+  backdrop-filter:blur(3px);
+  background:linear-gradient(to bottom, rgba(253,252,247,0.96), rgba(253,252,247,0.98));
+  display:flex;
+  flex-direction:column;
+  height:100%;
+}
+
+.letter-head{
+  display:flex;
+  align-items:center;
+  padding:18px 22px 14px;
+  border-bottom:1px solid rgba(148,163,184,0.3);
+}
+.head-title{
+  font-size:15px;
+  font-weight:700;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+.date-meta{
+  margin-left:auto;
+  font-size:12px;
+  color:#6b7280;
+}
+
+.letter-body{
+  padding:22px 24px 16px;
+  white-space:pre-wrap;
+  line-height:1.8;
+  font-size:15px;
+  flex:1;
+}
+.letter-meta{
+  display:flex;
+  justify-content:space-between;
+  padding:0 24px 14px;
+  font-size:12px;
+  color:#6b7280;
+}
+
+.letter-footer{
+  display:flex;
+  justify-content:flex-end;
+  align-items:center;
+  gap:12px;
+  padding:12px 24px 18px;
+  border-top:1px solid rgba(148,163,184,0.25);
+}
+
+/* footer buttons */
+.footer-btn{
+  padding:8px 16px;
+  font-size:13px;
+  border-radius:999px;
+  border:1px solid #d4d7e5;
+  background:#f3f4ff;
+  color:#111827;
+}
+.footer-btn:hover{background:#e5e7ff}
+
+/* 红色印章 */
+.stamp{
+  position:absolute;
+  right:40px;
+  bottom:112px;   /* 往上抬一点，避免压在按钮上 */
+  padding:8px 18px;
+  border:2px solid var(--stamp);
+  color:var(--stamp);
+  border-radius:12px;
+  font-weight:800;
+  letter-spacing:.18em;
+  font-size:11px;
+  transform:rotate(-10deg) scale(.9);
+  opacity:0;
+  transition:all .35s ease;
+  mix-blend-mode:multiply;
+  background:transparent;
+}
+.stamp.on{
+  opacity:.9;
+  transform:rotate(-10deg) scale(1);
+}
+.stamp::after{
+  content:"";
+  position:absolute;
+  inset:-7px;
+  border-radius:16px;
+  border:2px dashed var(--stamp);
+  opacity:.55;
+}
+
+/* 响应式：小屏让两块撑满 */
+@media (max-width:980px){
+  .panel, .letter-wrap{border-radius:20px}
+  .stamp{display:none;} /* 手机上印章可以隐藏，避免遮挡 */
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>The Apology Machine <span class="badge">speculative artifact</span></h1>
+
+  <div class="grid">
+    <!-- LEFT: INPUT -->
+    <div class="panel">
+      <h2>Input</h2>
+
+      <label>What happened? (event)</label>
+      <input id="event" type="text"
+             placeholder="e.g., I missed the deadline for our group submission." />
+
+      <div class="row">
+        <div style="flex:1 1 180px">
+          <label>Recipient (optional)</label>
+          <input id="recipient" type="text"
+                 placeholder="e.g., Professor Li / Team" />
+        </div>
+        <div style="flex:1 1 180px">
+          <label>Tone</label>
+          <select id="tone">
+            <option value="corporate">Corporate</option>
+            <option value="public">Public</option>
+            <option value="romantic">Romantic</option>
+            <option value="religious">Religious</option>
+          </select>
+        </div>
+      </div>
+
+      <details>
+        <summary>Advanced fields (optional)</summary>
+        <label>Impact</label>
+        <input id="impact" type="text"
+               placeholder="e.g., caused confusion and extra coordination work" />
+        <label>Remedy</label>
+        <input id="remedy" type="text"
+               placeholder="e.g., submitting a corrected package and timeline today" />
+        <label>Commitment</label>
+        <input id="commitment" type="text"
+               placeholder="e.g., setting earlier internal checkpoints to prevent repeats" />
+      </details>
+
+      <div class="btn-row">
+        <button class="primary" id="gen">Generate Apology</button>
+        <button id="random">Random Fill</button>
+        <button id="clear">Clear</button>
+      </div>
+      <small id="status"></small>
+    </div>
+
+    <!-- RIGHT: LETTER -->
+    <div class="letter-wrap">
+      <div class="tone-bg" id="toneBg"></div>
+
+      <div class="letter-inner">
+        <div class="letter-head">
+          <div class="head-title">AUTO-GENERATED APOLOGY</div>
+          <div class="date-meta" id="dateMeta"></div>
+        </div>
+
+        <div class="letter-body" id="out">
+Your machine-made apology will appear here…
+        </div>
+
+        <div class="letter-meta">
+          <span id="toneMeta">Tone: —</span>
+          <span id="recipMeta">Recipient: —</span>
+        </div>
+
+        <div class="letter-footer">
+          <div style="margin-right:auto;">
+            <button class="footer-btn" id="speakBtn">Read aloud</button>
+          </div>
+          <button class="footer-btn" id="copyBtn">Copy text</button>
+          <button class="footer-btn" id="downloadBtn">Download .txt</button>
+        </div>
+      </div>
+
+      <div class="stamp" id="seal">AUTO APOLOGY</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = {
+  event: $('#event'),
+  recip: $('#recipient'),
+  tone:  $('#tone'),
+  impact: $('#impact'),
+  remedy: $('#remedy'),
+  commit: $('#commitment'),
+  out:   $('#out'),
+  status:$('#status'),
+  seal:  $('#seal'),
+  dateMeta: $('#dateMeta'),
+  recipMeta: $('#recipMeta'),
+  toneMeta: $('#toneMeta'),
+  toneBg: $('#toneBg'),
+  speakBtn: $('#speakBtn'),
+  copyBtn: $('#copyBtn'),
+  downloadBtn: $('#downloadBtn')
+};
+
+/* ----- tone 对应背景图 ----- */
+const BG_BY_TONE = {
+  corporate: "bg_corporate.png",
+  public:    "bg_public.png",
+  romantic:  "bg_romantic.png",
+  religious: "bg_religious.png"
+};
+
+/* 词库 */
+const adverbs = ["sincerely","deeply","genuinely","truly","earnestly"];
+const regrets = ["apologize","regret","are sorry","take responsibility"];
+const valuePhrases = [
+  "we take your feedback seriously",
+  "we value the trust you place in us",
+  "we understand the importance of this matter",
+  "we recognize the impact our actions can have"
+];
+const futureGuards = [
+  "to prevent a recurrence",
+  "to ensure this does not happen again",
+  "to strengthen our internal process",
+  "to maintain the standards you expect"
+];
+
+const TEMPLATES = {
+  corporate: [
+`{greet}
+{intro} we {regretAdv} {regret} for {event}{impactClause}.
+We are currently {remedyClause}. Additionally, we are {commitClause} {futureGuard}.
+Thank you for your patience and understanding.`,
+`{greet}
+Following our review, we {regretAdv} {regret} for {event}{impactClause}.
+We are taking immediate steps, including {remedyClause}. We are also {commitClause} {futureGuard}.
+{value}.`
+  ],
+  public: [
+`{greet}
+We {regretAdv} {regret} for {event}{impactClause}. This fell short of our responsibility to the community.
+We are {remedyClause} and will publish an update once complete. We are also {commitClause} {futureGuard}.`,
+`{greet}
+We acknowledge {event}{impactClause} and {regretAdv} {regret}. We will be {remedyClause}.
+Our commitment is to transparency and learning; we are {commitClause} {futureGuard}.`
+  ],
+  romantic: [
+`{greet}
+I {regretAdv} {regret} for {event}{impactClause}. You deserved better from me.
+I'm {remedyClause}, and I'm {commitClause} {futureGuard}. Thank you for your patience with my imperfect heart.`,
+`{greet}
+About {event}{impactClause}—I'm sorry. I’m {remedyClause}. I’m also {commitClause} {futureGuard}.
+You matter to me more than my excuses.`
+  ],
+  religious: [
+`{greet}
+We {regretAdv} {regret} for {event}{impactClause}. We seek forgiveness for the harm caused.
+We are {remedyClause}, and we are {commitClause} {futureGuard}. May we be guided toward better care.`,
+`{greet}
+We confess {event}{impactClause} and {regretAdv} {regret}. We are {remedyClause}.
+We are {commitClause} {futureGuard}. Peace to those affected.`
+  ]
+};
+
+function choose(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function buildApology(){
+  const tone = el.tone.value;
+  const event = el.event.value.trim() || "our mishandling of the situation";
+  const recip = el.recip.value.trim();
+  const impact = el.impact.value.trim();
+  const remedy = el.remedy.value.trim() || "addressing the issue immediately";
+  const commit = el.commit.value.trim() || "putting clearer checkpoints in place";
+  const greet  = recip ? `Dear ${recip},` : "Dear all,";
+
+  const impactClause = impact ? `, which ${impact}` : "";
+  const map = {
+    "{greet}": greet,
+    "{intro}": choose(valuePhrases),
+    "{regretAdv}": choose(adverbs),
+    "{regret}": choose(regrets),
+    "{event}": event,
+    "{impactClause}": impactClause,
+    "{remedyClause}": remedy,
+    "{commitClause}": commit,
+    "{futureGuard}": choose(futureGuards),
+    "{value}": (choose(valuePhrases)[0].toUpperCase() + choose(valuePhrases).slice?.(1) || "")
+  };
+
+  let tpl = choose(TEMPLATES[tone]);
+  Object.keys(map).forEach(k => {
+    tpl = tpl.replaceAll(k, map[k]);
+  });
+  return { text: tpl, tone, recip };
+}
+
+/* 切换背景图片 */
+function updateToneBackground(tone){
+  const img = BG_BY_TONE[tone] || BG_BY_TONE.corporate;
+  el.toneBg.style.backgroundImage = `url("${img}")`;
+}
+
+/* 生成 */
+function generate(){
+  const { text, tone, recip } = buildApology();
+  el.out.textContent = text;
+  el.toneMeta.textContent  = `Tone: ${tone}`;
+  el.recipMeta.textContent = `Recipient: ${recip || "—"}`;
+  el.dateMeta.textContent  = new Date().toLocaleString();
+  updateToneBackground(tone);
+
+  el.seal.classList.remove('on');
+  requestAnimationFrame(()=> el.seal.classList.add('on'));
+
+  el.status.textContent = "Generated.";
+  setTimeout(()=> el.status.textContent="",1200);
+}
+
+/* 随机填充 */
+function randomFill(){
+  const samples = [
+    "I missed the deadline for our group submission.",
+    "I forgot to reply to the professor’s email on time.",
+    "We shipped a broken link in the announcement.",
+    "I raised my voice during the meeting.",
+    "I failed to coordinate the design handoff."
+  ];
+  el.event.value = choose(samples);
+  el.recip.value = choose(["Professor Li","Team","Community","Supporters","My partner","Everyone affected"]);
+  el.tone.value  = choose(["corporate","public","romantic","religious"]);
+  el.impact.value = choose([
+    "caused confusion and extra coordination work",
+    "led to a delay for others",
+    "made people feel ignored",
+    "created unnecessary stress"
+  ]);
+  el.remedy.value = choose([
+    "submitting a corrected package today",
+    "sending a clear timeline and fixes within 24 hours",
+    "following up personally with everyone affected"
+  ]);
+  el.commit.value = choose([
+    "setting earlier internal checkpoints",
+    "adding a second reviewer",
+    "blocking dedicated time for follow-ups"
+  ]);
+  updateToneBackground(el.tone.value);
+  el.status.textContent = "Filled example.";
+  setTimeout(()=> el.status.textContent="",1000);
+}
+
+/* 复制 & 下载 */
+function copyOut(){
+  const t = el.out.textContent.trim();
+  if(!t){ el.status.textContent="Nothing to copy."; return; }
+  navigator.clipboard.writeText(t).then(()=>{
+    el.status.textContent="Copied.";
+    setTimeout(()=> el.status.textContent="",800);
+  });
+}
+function downloadTxt(){
+  const t = el.out.textContent.trim();
+  if(!t){ el.status.textContent="Generate first."; return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([t],{type:"text/plain"}));
+  a.download = "apology.txt";
+  document.body.appendChild(a);
+  a.click();
+  URL.revokeObjectURL(a.href);
+  a.remove();
+}
+
+/* 朗读：浏览器 SpeechSynthesis */
+let currentUtterance = null;
+function toggleSpeak(){
+  const text = el.out.textContent.trim();
+  if(!text){ el.status.textContent="Nothing to read."; return; }
+
+  if(currentUtterance){
+    window.speechSynthesis.cancel();
+    currentUtterance = null;
+    el.speakBtn.textContent = "Read aloud";
+    return;
+  }
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate  = 1.0;
+  u.pitch = 1.0;
+  u.onend = () => {
+    currentUtterance = null;
+    el.speakBtn.textContent = "Read aloud";
+  };
+  currentUtterance = u;
+  el.speakBtn.textContent = "Stop";
+  window.speechSynthesis.speak(u);
+}
+
+/* 清空 */
+function clearAll(){
+  ["event","recipient","impact","remedy","commitment"].forEach(id=>{
+    const x = document.getElementById(id);
+    if(x) x.value="";
+  });
+  el.out.textContent = "Your machine-made apology will appear here…";
+  el.toneMeta.textContent  = "Tone: —";
+  el.recipMeta.textContent = "Recipient: —";
+  el.dateMeta.textContent  = "";
+  el.seal.classList.remove('on');
+  updateToneBackground(el.tone.value);
+  el.status.textContent = "Cleared.";
+  setTimeout(()=> el.status.textContent="",800);
+}
+
+/* 事件绑定 */
+document.getElementById('gen').onclick        = generate;
+document.getElementById('random').onclick     = randomFill;
+document.getElementById('clear').onclick      = clearAll;
+el.copyBtn.onclick                            = copyOut;
+el.downloadBtn.onclick                        = downloadTxt;
+el.speakBtn.onclick                           = toggleSpeak;
+el.tone.addEventListener('change', () => updateToneBackground(el.tone.value));
+
+document.addEventListener('keydown', e=>{
+  if((e.metaKey||e.ctrlKey) && e.key === 'Enter') generate();
+  if((e.metaKey||e.ctrlKey) && (e.key === 'c' || e.key === 'C')) copyOut();
+});
+
+/* 初始背景 */
+updateToneBackground(el.tone.value);
+</script>
+</body>
+</html>
+
